@@ -1,0 +1,20 @@
+{
+  "run": "2026-12-26T103015Z",
+  "unique_images": 0,
+  "stopped": "query 1: [['google images', 'access denied']]",
+  "queries": [
+    {
+      "query": "Registan Square Samarkand",
+      "language": "en",
+      "results": 0,
+      "new_images": 0,
+      "seconds": 0.7,
+      "engine_errors": [
+        [
+          "google images",
+          "access denied"
+        ]
+      ]
+    }
+  ]
+}

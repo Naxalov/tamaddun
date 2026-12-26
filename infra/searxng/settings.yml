@@ -1,0 +1,24 @@
+# Local SearXNG used only for the image search test. The secret key comes from
+# the SEARXNG_SECRET environment variable, never from this file.
+use_default_settings:
+  engines:
+    keep_only:
+      - google images
+
+general:
+  instance_name: "registan-image-search"
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
+
+server:
+  limiter: false
+  image_proxy: false
+
+engines:
+  - name: google images
+    disabled: false
+    timeout: 15.0

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registan photo check</title>
+<meta name="claude:search" content="A photo sorting tool. It shows 100 images one at a time, and a person marks each one yes, no or can't tell for whether it shows the Registan in Samarkand. Answers are saved as you go, and an overview shows what is left. Also called an image labelling or annotation page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191b);--ink:light-dark(#12201f,#eef4f2);--soft:light-dark(#4f5f5d,#a9bab7);--line:light-dark(#d5dcda,#2c3b3d);--tile:#0c7c8c;--mat:light-dark(#e6eae8,#080d0e);--no:light-dark(#a8321c,#ff9a80);--yes:light-dark(#0a6977,#6fd3df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--tile);color:#fff;padding:14px max(16px,3vw)}
+h1{font-size:32px;line-height:1.05;margin:0 0 6px}
+header p{margin:0;max-width:70ch}
+main,details{max-width:1240px;margin:auto;padding:4px max(16px,3vw)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 160px;height:8px;background:var(--mat);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--tile)}
+figure{margin:12px 0 0}
+.mat{background:var(--mat);height:min(50vh,620px);display:flex;align-items:center;justify-content:center}
+.mat img{max-width:100%;max-height:100%;object-fit:contain}
+figcaption{padding:10px 0 0;overflow-wrap:anywhere}
+figcaption b{font-size:20px;line-height:1.25;display:block}
+figcaption p{margin:4px 0;max-width:80ch}
+.small{color:var(--soft);font-size:15px}
+a{color:var(--yes)}
+.ask{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 12px;margin-top:12px}
+.ask p{margin:0 0 8px;font-weight:700}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{font:500 18px/1.2 "Alegreya Sans",system-ui,sans-serif;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.nav{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.nav span{margin-left:auto}
+.bad{color:var(--no);font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}
+#grid button{padding:0;min-height:0;overflow:hidden;text-align:left;font-size:15px}
+#grid img{width:100%;height:84px;object-fit:cover;display:block;background:var(--mat)}
+#grid span{display:block;padding:4px 8px}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding:8px 0}
+ul{margin:0 0 8px;padding-left:22px;max-width:75ch}
+textarea{width:100%;height:120px;font:16px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:600px){.mat{height:36vh}.ask p{display:none}h1{font-size:28px}}
+</style></head><body>
+<header><h1>Does it show the Registan?</h1><p>Mark an image Yes if you can see any part of the square or its three madrasas. The automatic filter's answers are hidden so they don't sway you.</p></header>
+<details id="rules"><summary>What counts as yes, no or can't tell</summary><ul>
+<li><b>Yes:</b> any part of the square or its three madrasas: outside, inside, tiles, doors, old photos, the tomb platform on the square, or the buildings behind people. Drawings, plans and models of the Registan count too.</li>
+<li><b>No:</b> goods, food, animals or people with no recognisable part of the buildings, and other buildings such as the Chorsu dome.</li>
+<li><b>Can't tell:</b> the picture and its text don't settle it. These are left out of the score.</li></ul></details>
+<main>
+<div class="top"><strong id="count" aria-live="polite">Loading…</strong><div class="bar"><i id="fill"></i></div><button id="toggle" type="button">Show all</button></div>
+<section id="one" hidden>
+<figure><div class="mat"><img id="pic" alt=""></div><figcaption><b id="title"></b><p id="text"></p><p class="small" id="meta"></p></figcaption></figure>
+<div class="ask"><p>Any part of the Registan in this image?</p>
+<div class="row"><button id="yes" type="button">Yes</button><button id="no" type="button">No</button><button id="unsure" type="button">Can't tell</button></div>
+<div class="nav"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><button id="left" type="button">Next unanswered</button><span id="state" class="small" role="status"></span></div>
+</div><p class="small">Keys: Y for yes, N for no, U for can't tell, and the left and right arrows.</p>
+</section>
+<section id="done" hidden><h2>All 100 are answered</h2><p>Go back to the chat and say you have finished. You can still change any answer here.</p></section>
+<div id="grid" hidden></div>
+</main>
+<details><summary>Copy the answers</summary><p>Only needed if the page says your answers are not being saved.</p><button id="copy" type="button">Copy answers</button><p><textarea id="out" readonly aria-label="Answers"></textarea></p></details>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='registan-check',names={yes:'Yes',no:'No',unsure:"Can't tell"};
+let items=[],ans={},at=0,db=null,ready=false,all=false;const chain={},failed=new Set();
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch{}};
+const state=(t,bad)=>{$('state').textContent=t;$('state').className=bad?'bad':'small'};
+const open=()=>items.findIndex(x=>!ans[x.id]);
+function draw(){
+  const n=items.filter(x=>ans[x.id]).length,x=items[at];
+  $('count').textContent=`${n} of ${items.length} answered`;$('fill').style.width=100*n/items.length+'%';
+  $('one').hidden=all;$('grid').hidden=!all;$('done').hidden=n<items.length;$('toggle').textContent=all?'Back to one image':'Show all';
+  $('out').value=JSON.stringify(ans);
+  if(all){items.forEach((y,i)=>{const s=$('grid').children[i].lastChild;s.textContent=`${i+1}. ${names[ans[y.id]]||'Open'}`});return}
+  if($('pic').dataset.id!==x.id){$('pic').src=x.file;$('pic').dataset.id=x.id;$('pic').alt=x.title||'Image without a title';
+    $('title').textContent=`${at+1}. ${x.title||'No title'}`;$('text').textContent=x.description||'';
+    const m=$('meta');m.textContent=[x.date,x.categories,x.author,x.licence].filter(Boolean).join(' · ')+' ';
+    const a=document.createElement('a');a.href=x.page;a.target='_blank';a.rel='noopener';a.textContent='Open the source page';if(x.page.startsWith('https://'))m.append(a);
+    const z=items[at+1];if(z)new Image().src=z.file}
+  for(const k in names)$(k).setAttribute('aria-pressed',ans[x.id]===k);
+  $('back').disabled=at===0;$('next').disabled=at===items.length-1;$('left').disabled=open()<0;
+}
+function save(id){
+  local();
+  if(!db){state(ready?'Saved in this browser only':'Connecting…',ready);return}
+  state('Saving…');
+  chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc('answers/'+id).set({answer:ans[id]}))
+    .then(()=>{failed.delete(id);failed.size?state(`${failed.size} not saved`,true):state('Saved')},
+          ()=>{failed.add(id);state('Not saved. Choose the answer again, or copy the answers below',true)});
+}
+function go(i){at=Math.max(0,Math.min(items.length-1,i));draw()}
+function mark(v){if(all||!items.length)return;const id=items[at].id;ans[id]=v;save(id);if(at<items.length-1)at++;draw()}
+for(const k in names)$(k).onclick=()=>mark(k);
+$('back').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);
+$('left').onclick=()=>{const i=items.findIndex((x,j)=>j>at&&!ans[x.id]);go(i<0?open():i)};
+$('toggle').onclick=()=>{all=!all;draw()};
+$('copy').onclick=()=>{$('out').select();navigator.clipboard?.writeText($('out').value).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text and copy it')};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='TEXTAREA')return;
+  const k=e.key.toLowerCase();if(k==='y')mark('yes');else if(k==='n')mark('no');else if(k==='u')mark('unsure');else if(!all&&k==='arrowleft')go(at-1);else if(!all&&k==='arrowright')go(at+1)});
+async function connect(){
+  try{db=await window.claude?.use('db')??null}catch{db=null}
+  if(db){try{
+    let more=await db.collection('answers').limit(500).get();
+    const stored={};more.docs.forEach(d=>{const v=d.data()?.answer;if(names[v])stored[d.id]=v});
+    const mine=ans;ans={...mine,...stored};
+    // answers given before the connection was ready
+    for(const id in touched)if(touched[id])ans[id]=mine[id];
+    for(const id in ans)if(stored[id]!==ans[id])save(id);
+    state('Answers are saved as you go');
+  }catch{db=null}}
+  ready=true;if(!db)state('Not connected: answers stay in this browser. Copy them below when you finish',true);
+  local();const i=open();if(!Object.keys(touched).length&&i>=0)at=i;draw();
+}
+const touched={},plain=mark;mark=v=>{if(!ready&&items.length)touched[items[at].id]=true;plain(v)};
+fetch('items.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  items=d;const known=new Set(d.map(x=>x.id));
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i in o)if(known.has(i)&&names[o[i]])ans[i]=o[i]}catch{}
+  items.forEach((x,i)=>{const b=document.createElement('button'),m=document.createElement('img'),s=document.createElement('span');b.type='button';m.loading='lazy';m.src=x.file;m.alt=x.title||'';b.append(m,s);b.onclick=()=>{all=false;go(i)};$('grid').append(b)});
+  const i=open();at=i<0?0:i;draw();state('Connecting…');connect();
+}).catch(()=>{$('count').textContent='The images did not load. Reload the page.'});
+}
+</script></body></html>

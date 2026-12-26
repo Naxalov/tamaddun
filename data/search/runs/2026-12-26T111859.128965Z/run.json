@@ -1,0 +1,26 @@
+{
+  "run": "2026-12-26T111859.128965Z",
+  "sources": {
+    "wikimedia_commons": {
+      "pages": 17,
+      "new_images": 15,
+      "skipped_done": 191,
+      "stopped": null,
+      "errors": [
+        "Registan Samarkand: gave up after 4 attempts: cirrussearch-too-busy-error",
+        "Sherdar Madrasa: gave up after 4 attempts: cirrussearch-too-busy-error",
+        "Ulugh Beg Madrasa Samarkand: gave up after 4 attempts: cirrussearch-too-busy-error",
+        "Регистан Самарканд: gave up after 4 attempts: cirrussearch-too-busy-error",
+        "Registon Samarqand: gave up after 4 attempts: cirrussearch-too-busy-error"
+      ]
+    }
+  },
+  "total_images": 1823,
+  "status": {
+    "candidate": 1791,
+    "rejected": 32
+  },
+  "licences": {
+    "known": 1823
+  }
+}

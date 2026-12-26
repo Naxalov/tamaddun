@@ -1,0 +1,41 @@
+{
+  "wikimedia_commons": {
+    "enabled": true,
+    "method": "official API",
+    "terms": "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines",
+    "categories": ["Category:Registan"],
+    "max_depth": 4,
+    "reject_category_words": ["banknotes", "stamps"],
+    "exclude_categories": [
+      "Category:Registan hotel",
+      "Category:Chorsu Bazaar (Samarkand)"
+    ],
+    "queries": [
+      "Registan Samarkand",
+      "Sherdar Madrasa",
+      "Tilya-Kori Madrasa",
+      "Ulugh Beg Madrasa Samarkand",
+      "Регистан Самарканд",
+      "Registon Samarqand"
+    ]
+  },
+  "openverse": {
+    "enabled": true,
+    "method": "official API",
+    "terms": "https://docs.openverse.org/terms_of_service.html",
+    "queries": ["registan samarkand", "sher-dor madrasa", "tilya kori", "ulugh beg madrasa samarkand"]
+  },
+  "google_images": {
+    "enabled": false,
+    "method": "SearXNG (unofficial)",
+    "terms": "https://www.google.com/robots.txt",
+    "note": "Blocked with HTTP 403 on 2026-12-26. No connector is built."
+  },
+  "judging": {
+    "doubtful_category_words": [
+      "miscellanea", "gift shops", "vendors", "plaques", "exhibitions", "animals", "birds",
+      "tourists", "furniture", "models", "drawings", "plans", "dakhma", "tombs", "ticket booth",
+      "information boards", "hammond", "vereshchagin", "fountains", "street lights"
+    ]
+  }
+}
