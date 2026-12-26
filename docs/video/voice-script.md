@@ -35,7 +35,7 @@ Before nineteen hundred: two hundred and twenty-four images. Then, for ninety ye
 
 ## 8. Photos become 3D
 
-Next comes the hard part. A computer works out where each camera stood. Then many flat photos can become one building. It has been done with photos of Rome. Now we want to do it for the Registan.
+Next comes the hard part. A computer works out where each camera stood. Then many flat photos can become one building. From real photos. Now we want to do it for the Registan.
 
 ## 9. Do you have old photos?
 

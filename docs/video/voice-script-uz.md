@@ -34,7 +34,7 @@ Ming toʻqqiz yuzinchi yilgacha — ikki yuz yigirma toʻrtta surat. Keyingi to�
 
 ## 8. Photos become 3D
 
-Oldinda — eng qiyin bosqich. Kompyuter har bir surat qayerdan olinganini topadi. Shunda yassi suratlar yaxlit binoga aylanishi mumkin. Rim suratlari bilan bu uddalangan. Endi navbat — Registonga.
+Oldinda — eng qiyin bosqich. Kompyuter har bir surat qayerdan olinganini topadi. Shunda yassi suratlar yaxlit binoga aylanishi mumkin. Haqiqiy suratlardan. Endi navbat — Registonga.
 
 ## 9. Do you have old photos?
 

@@ -1,3 +1,5 @@
+# Built the first version of index.html, in the old white and blue colours. Do not run it again:
+# index.html was later changed by hand to the "Registan daylight" colours (see docs/design/DESIGN.md).
 import re,json,html
 from pathlib import Path
 M=Path(__file__).parent; S=M.parent; P=S/'uz/project/slides'
