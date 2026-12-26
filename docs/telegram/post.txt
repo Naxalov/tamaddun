@@ -1,0 +1,26 @@
+🕌 Building the Registan in 3D: first results
+
+I want to make a 3D model of Registan Square in Samarkand that shows it by day and night, across the seasons and through history. First, I needed images.
+
+📊 Collected so far: 1,791
+• Before 1900: 224
+• 1900–1945: 31
+• 1946–1990: 29
+• 1991 to today: 1,355
+• No year given: 152
+
+🔎 How it works
+1. Search Wikimedia Commons and Openverse (Flickr photos)
+2. Save each image's link, source, author, date and licence
+3. Merge repeated images
+4. Next: a local AI model removes off-topic images. I'm checking 100 by hand to test it
+
+🛠 Tools: Python, SQLite, Ollama with Gemma 4, and Claude Code, which wrote the code
+
+💡 The biggest gap is 1900–1990, with only 60 images. Do you have old family photos of the Registan? Write to me!
+
+Next: a small 3D test with the Sher-Dor madrasa.
+
+Code and image list: github.com/Naxalov/tamaddun
+
+#Registan #Samarkand #3D #OpenSource
