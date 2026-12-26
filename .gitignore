@@ -37,3 +37,8 @@ data/search/previews/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Finished videos, voice clips and sounds stay on the computer, not on GitHub
+docs/video/**/*.mp4
+docs/video/voice/
+docs/video/sounds/
