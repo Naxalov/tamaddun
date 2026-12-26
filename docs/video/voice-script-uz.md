@@ -40,6 +40,16 @@ Oldinda — eng qiyin bosqich. Kompyuter har bir surat qayerdan olinganini topad
 
 Ammo tarixning bir boʻlagi yetishmayapti. Gumbazga qarang. Oltmish toʻrtinchi yilda u yoʻq. Yetmish toʻqqizinchi yilda — u joyida. Bitta eski surat yoʻqolgan tarixni qaytarishi mumkin. Balki u sizning uyingizdadir?
 
+## 10. Let's rebuild it together
+
+Keling, Registonni birga tiklaymiz. GitHub'da loyihaga qoʻshiling.
+
+## 3, Instagram uchun
+
+*Tik videoda suratlar ustma-ust turadi, shuning uchun "oʻngda" va "chapdagi" soʻzlari almashadi.*
+
+Haqiqiysi — pastda. Endi yuqoridagi suratga diqqat bilan qarang. Quyoshlar yuzini yoʻqotgan. Yozuvlar oʻzgarib ketgan. Biz buni soʻramagan edik. Deyarli toʻgʻri — baribir notoʻgʻri.
+
 ---
 
 The facts behind each line are in [voice-script.md](voice-script.md). The sorting and the 3D model are not done yet, so slides 6 and 8 speak about them as next steps.
