@@ -6,6 +6,11 @@ from collections.abc import Callable
 import httpx
 
 USER_AGENT = "registan-search/0.1 (non-commercial image research) python-httpx"
+# Wikimedia asks download programs to name themselves and give a contact.
+WIKIMEDIA_AGENT = (
+    "registan-photo-bot/0.1 (https://github.com/Naxalov/tamaddun; non-commercial image research) "
+    f"python-httpx/{httpx.__version__}"
+)
 MAX_WAIT_SECONDS = 60
 
 
@@ -15,6 +20,14 @@ class SourceError(Exception):
 
 class LimitReached(SourceError):
     """The source's allowance is used up. Continue from the same place later."""
+
+    def __init__(self, message: str, seconds: float = 600):
+        super().__init__(message)
+        self.seconds = seconds  # how long to stay away
+
+
+class Unreachable(SourceError):
+    """No connection, such as when the internet is down. Every other request would fail too."""
 
 
 class PoliteClient:
@@ -35,19 +48,23 @@ class PoliteClient:
         return self._get(url, None, None, _image)
 
     def _get(self, url: str, params: dict | None, headers: dict | None, read: Callable):
-        problem = "no reply"
+        problem, offline = "no reply", False
         for attempt in range(self.attempts):
             self.sleep(max(0.0, self.pause - (time.monotonic() - self._last)))
             wait = 5.0 * 2**attempt
             try:
                 reply = self.client.get(url, params=params, headers=headers)
             except httpx.TransportError as error:
-                problem = f"{type(error).__name__}: {error}"
+                problem, offline = f"{type(error).__name__}: {error}", True
+                wait = min(wait, MAX_WAIT_SECONDS)
             else:
+                offline = False
                 if reply.status_code == 429:
-                    wait = _retry_after(reply, wait)
-                    if wait > MAX_WAIT_SECONDS:
-                        raise LimitReached(f"asked to wait {wait:.0f} seconds")
+                    asked = _retry_after(reply, 0.0)
+                    if asked > MAX_WAIT_SECONDS:
+                        raise LimitReached(f"asked to wait {asked:.0f} seconds", asked)
+                    # Wait longer each time, even when the source keeps naming a short wait.
+                    wait = max(asked, min(wait, MAX_WAIT_SECONDS))
                     problem = "HTTP 429"
                 elif reply.status_code >= 500:
                     wait = min(_retry_after(reply, wait), MAX_WAIT_SECONDS)
@@ -65,7 +82,8 @@ class PoliteClient:
                 self.sleep(wait)
         if problem == "HTTP 429":
             raise LimitReached("still limited after waiting")
-        raise SourceError(f"gave up after {self.attempts} attempts: {problem}")
+        kind = Unreachable if offline else SourceError
+        raise kind(f"gave up after {self.attempts} attempts: {problem}")
 
 
 class _Busy(Exception):

@@ -10,6 +10,10 @@ registan-search = "registan_search.cli:main"
 registan-judge = "registan_search.judge_cli:main"
 
 [dependency-groups]
+3d = [
+    "pillow>=13.0.0",
+    "pycolmap-cuda12>=4.2.1",
+]
 dev = ["pytest>=8", "ruff>=0.9"]
 
 [build-system]

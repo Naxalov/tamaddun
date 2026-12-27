@@ -16,7 +16,9 @@ def preview_path(folder: Path, record: ImageRecord) -> Path:
     return folder / f"{record.id}.img"
 
 
-def preview_urls(http: PoliteClient, records: list[ImageRecord]) -> dict[str, str]:
+def preview_urls(
+    http: PoliteClient, records: list[ImageRecord], width: int = WIDTH
+) -> dict[str, str]:
     """Return image id -> preview URL. Commons is asked for its own.
 
     Openverse names a preview in its search results. Flickr itself refused most requests.
@@ -39,7 +41,7 @@ def preview_urls(http: PoliteClient, records: list[ImageRecord]) -> dict[str, st
                 "maxlag": 5,
                 "prop": "imageinfo",
                 "iiprop": "url",
-                "iiurlwidth": WIDTH,
+                "iiurlwidth": width,
                 "titles": "|".join(names[start : start + 50]),
             },
         )

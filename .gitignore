@@ -42,3 +42,12 @@ __pycache__/
 docs/video/**/*.mp4
 docs/video/voice/
 docs/video/sounds/
+
+# 3D results are large and can be rebuilt
+data/outputs
+
+# Full-size photos stay on the computer; each has its own licence
+data/raw/
+
+# Cloudflare sign-in details of this computer
+.wrangler/

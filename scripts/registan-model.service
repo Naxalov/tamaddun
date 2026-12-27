@@ -1,0 +1,13 @@
+[Unit]
+Description=Add new Registan photos to the 3D model
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/github/tamaddun
+ExecStart=%h/github/tamaddun/.venv/bin/python -u scripts/update_model.py
+Nice=15
+IOSchedulingClass=idle
+# The PC is shared: if memory runs out, stop this and nothing else.
+MemoryMax=20G
+MemorySwapMax=2G

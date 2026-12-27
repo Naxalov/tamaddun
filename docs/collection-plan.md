@@ -103,10 +103,13 @@ data/
         run.json              settings, counts, errors
         queries.jsonl         every query, with source and result count
         raw/<source>/*.json   untouched replies (not in git)
-  raw/web/                    download step, later
+  raw/                        downloaded photos (not in git)
     sher-dor/<id>.jpg
-    sher-dor/<id>.json
+    sher-dor/sources.jsonl    one line per photo
+    registan/                 the other photos, same layout
 ```
+
+Large files and disks: [storage.md](storage.md).
 
 `candidates.jsonl` is exported from the database, so there is one source of truth.
 

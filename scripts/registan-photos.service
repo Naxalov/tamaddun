@@ -1,0 +1,15 @@
+[Unit]
+Description=Collect Registan photos and build the first 3D model
+# Keep trying for as long as it takes.
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/github/tamaddun
+ExecStart=%h/github/tamaddun/.venv/bin/python -u scripts/collect_photos.py
+Restart=on-failure
+RestartSec=60
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target
