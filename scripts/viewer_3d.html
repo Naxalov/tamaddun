@@ -1,38 +1,39 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sher-Dor in 3D</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registan in 3D</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#FBF7EF;color:#1B2340;font:15px/1.4 system-ui,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}canvas:active{cursor:grabbing}
 #t{position:fixed;left:10px;top:8px;padding:6px 10px;border-radius:8px;background:#FBF7EFdd;max-width:calc(100vw - 130px);pointer-events:none}h1{font-size:22px;margin:0 0 2px}p{margin:0}
 #b{position:fixed;left:18px;right:18px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,summary,label{font:inherit;padding:8px 13px;border:1px solid #1B2340;border-radius:8px;background:#fff;color:#1B2340;cursor:pointer}label{display:flex;gap:8px;align-items:center}input{width:90px;accent-color:#24408E}button:hover,button[aria-pressed=true]{background:#24408E;border-color:#24408E;color:#fff}:focus-visible{outline:3px solid #2FA9A6}
 details{position:fixed;right:18px;top:14px;text-align:right}summary{display:inline-block;list-style:none}summary::-webkit-details-marker{display:none}#s{text-align:left;margin-top:6px;width:min(400px,calc(100vw - 36px));max-height:60vh;overflow:auto;background:#fff;border:1px solid #d9d2c3;border-radius:8px;padding:12px;font-size:13px;overflow-wrap:anywhere}#s ol{padding-left:28px;margin:8px 0 0}a{color:#24408E}
 @media(max-width:600px){button,label{padding:7px 10px;font-size:14px}h1{font-size:19px}}</style></head><body>
-<canvas id="v" tabindex="0" aria-label="3D model of Sher-Dor. Arrow keys turn it, plus and minus zoom."></canvas>
-<div id="t"><h1>Sher-Dor in 3D</h1><p id="n">Loading…</p></div>
+<canvas id="v" tabindex="0" aria-label="3D model of the Registan. Arrow keys turn it, plus and minus zoom."></canvas>
+<div id="t"><h1>Registan in 3D</h1><p id="n">Loading…</p></div>
 <details><summary>Photos</summary><div id="s"></div></details>
-<div id="b"><button data-v="front">Front</button><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="above">Above</button><button data-v="tiger">Tiger mosaic</button><button id="r" aria-pressed="false">Turn by itself</button><label>Point size <input id="z" type="range" min="0.6" max="4" step="0.1" value="1.6"></label></div>
+<div id="b"><button data-v="square">Whole square</button><button data-v="sherdor">Sher-Dor</button><button data-v="tilla">Tilla-Kori</button><button data-v="ulugh">Ulugh Beg</button><button data-v="above">Above</button><button data-v="tiger">Tiger mosaic</button><button id="r" aria-pressed="false">Turn by itself</button><label>Point size <input id="z" type="range" min="0.6" max="4" step="0.1" value="1.6"></label></div>
 <script id="pos" type="text/plain">@@POS@@</script><script id="col" type="text/plain">@@COL@@</script>
 <script>const D=@@META@@;
 const $=i=>document.getElementById(i),cv=$('v'),say=m=>$('n').textContent=m;
 const bytes=i=>{const s=atob($(i).textContent),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);$(i).remove();return a};
-const V={front:[0,.05,1.6,-.125,.03,0],left:[-.61,.14,1.65,-.125,.02,0],right:[.61,.14,1.65,-.125,.02,0],above:[0,1.45,1.8,-.125,0,0],tiger:[0,.05,.55,-.08,.2,.05]};
-let c=[...V.front],from,to,t0=0,spin=0,last=0,raf=0,gl,L;
+// turn, tilt, distance, target x y z, and how far in front of the target points are still shown
+const Q=Math.PI/2,V={square:[Q,.32,3.1,-.6,-.05,.7,99],sherdor:[0,.05,1.6,-.125,.03,0,.9],tilla:[Q,.05,2.1,-1.17,.02,.66,.9],ulugh:[2*Q,.05,1.6,-.15,.03,1.4,.9],above:[Q,1.45,3.7,-.6,0,.7,99],tiger:[0,.05,.55,-.08,.2,.05,.9]};
+let c=[...V.square],mid=0,from,to,t0=0,spin=0,last=0,raf=0,gl,L;
 const POS=bytes('pos'),COL=bytes('col'),fit=()=>Math.max(1,1.45/(innerWidth/innerHeight));
 function init(){gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl){say('This browser cannot show 3D (WebGL is off).');return false}
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
-const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,`attribute vec3 p,k;uniform vec3 lo,sz,t;uniform vec4 a;uniform vec4 f;varying vec3 q;void main(){vec3 v=lo+p*sz-t;float x=v.x*a.x-v.z*a.y,b=v.x*a.y+v.z*a.x,y=v.y*a.z-b*a.w,w=f.z-(v.y*a.w+b*a.z);gl_Position=vec4(x*f.x,y*f.y,(w-.02)*1.001-.02,w);gl_PointSize=clamp(f.w/w,1.5,40.);q=k;}`));
+const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,`attribute vec3 p,k;uniform vec3 lo,sz,t;uniform vec4 a;uniform vec4 f;uniform float n;varying vec3 q;void main(){vec3 v=lo+p*sz-t;float x=v.x*a.x-v.z*a.y,b=v.x*a.y+v.z*a.x,y=v.y*a.z-b*a.w,w=f.z-(v.y*a.w+b*a.z);gl_Position=vec4(x*f.x,y*f.y,(w-.02)*1.001-.02,w);gl_PointSize=clamp(f.w/w,1.5,40.);q=k;if(w<n)gl_Position=vec4(2.,2.,2.,1.);}`));
 gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 q;void main(){vec2 d=gl_PointCoord-.5;if(dot(d,d)>.27)discard;gl_FragColor=vec4(q,1.);}`));
 gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
 [['p',POS,gl.UNSIGNED_SHORT],['k',COL,gl.UNSIGNED_BYTE]].forEach(([n,d,t])=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);const l=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,t,true,0,0)});
-L=n=>gl.getUniformLocation(p,n);L=Object.fromEntries(['lo','sz','t','a','f'].map(n=>[n,L(n)]));gl.uniform3fv(L.lo,D.lo);gl.uniform3fv(L.sz,D.size);gl.enable(gl.DEPTH_TEST);gl.clearColor(251/255,247/255,239/255,1);return true}
+L=n=>gl.getUniformLocation(p,n);L=Object.fromEntries(['lo','sz','t','a','f','n'].map(n=>[n,L(n)]));gl.uniform3fv(L.lo,D.lo);gl.uniform3fv(L.sz,D.size);gl.enable(gl.DEPTH_TEST);gl.clearColor(251/255,247/255,239/255,1);return true}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 function paint(now){raf=0;if(!gl||gl.isContextLost())return;
 if(to){const u=Math.min(1,(now-t0)/700),e=u*u*(3-2*u);c=from.map((x,i)=>x+(to[i]-x)*e);if(u==1)to=null}
-else if(spin){c[0]=.75*Math.sin(spin+=Math.min(50,now-last)*.0004)}last=now;
+else if(spin){c[0]=mid+.5*Math.sin(spin+=Math.min(50,now-last)*.0005)}last=now;
 const r=Math.min(2,devicePixelRatio||1),W=innerWidth*r|0,H=innerHeight*r|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
 const F=1.5*H/2*2,d=c[2]*fit();gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 gl.uniform3f(L.t,c[3],c[4],c[5]);gl.uniform4f(L.a,Math.cos(c[0]),Math.sin(c[0]),Math.cos(c[1]),Math.sin(c[1]));gl.uniform4f(L.f,2*F/W,2*F/H,d,F*.001*$('z').value);
-gl.drawArrays(gl.POINTS,0,D.n);if(to||spin)draw()}
+gl.uniform1f(L.n,d-c[6]);gl.drawArrays(gl.POINTS,0,D.n);if(to||spin)draw()}
 const clamp=()=>{c[1]=Math.max(-.25,Math.min(1.5,c[1]));c[2]=Math.max(.15,Math.min(12,c[2]));for(let i=3;i<6;i++)c[i]=Math.max(-4,Math.min(4,c[i]));draw()};
 const stop=()=>{to=null;spin=0;$('r').setAttribute('aria-pressed','false')};
-function go(n){stop();c[0]=Math.atan2(Math.sin(c[0]),Math.cos(c[0]));from=[...c];to=V[n];t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){c=[...to];to=null}draw()}
+function go(n){stop();const g=c[0]-V[n][0];c[0]=V[n][0]+Math.atan2(Math.sin(g),Math.cos(g));from=[...c];to=V[n];t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){c=[...to];to=null}draw()}
 function pan(dx,dy){const k=c[2]*fit()/(1.5*innerHeight),x=-dx*k,y=dy*k,cy=Math.cos(c[0]),sy=Math.sin(c[0]),cp=Math.cos(c[1]),sp=Math.sin(c[1]);c[3]+=x*cy-y*sp*sy;c[4]+=y*cp;c[5]+=-x*sy-y*sp*cy}
 const pt=new Map;let pd=0,pm;
 cv.onpointerdown=e=>{stop();try{cv.setPointerCapture(e.pointerId)}catch{}pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0};
@@ -43,7 +44,7 @@ cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.oncontextm
 cv.addEventListener('wheel',e=>{e.preventDefault();stop();c[2]*=Math.exp(e.deltaY*(e.deltaMode?.03:.001));clamp()},{passive:false});
 cv.onkeydown=e=>{const k={ArrowLeft:[0,-.08],ArrowRight:[0,.08],ArrowUp:[1,.08],ArrowDown:[1,-.08]}[e.key];if(k)c[k[0]]+=k[1];else if(e.key=='+'||e.key=='=')c[2]*=.9;else if(e.key=='-')c[2]*=1.1;else return;e.preventDefault();stop();clamp()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$('z').oninput=draw;onresize=draw;
-$('r').onclick=()=>{if(spin)stop();else{to=null;spin=Math.asin(Math.max(-1,Math.min(1,c[0]/.75)))||1e-6;last=performance.now();$('r').setAttribute('aria-pressed','true')}draw()};
+$('r').onclick=()=>{if(spin)stop();else{to=null;mid=c[0];spin=1e-6;last=performance.now();$('r').setAttribute('aria-pressed','true')}draw()};
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{init();draw()});
 {const s=$('s'),ol=document.createElement('ol');s.append('The model was built from these '+D.src.length+' photos. Colours come from the photos. Empty places are parts no photo showed well.');D.src.forEach(([t,a,l,u])=>{const li=document.createElement('li'),k=document.createElement(u?'a':'span');if(u){k.href=u;k.target='_blank';k.rel='noopener'}k.textContent=t;li.append(k,' · '+a+' · '+l);ol.append(li)});s.append(ol)}
 const h=location.hash.slice(1);if(V[h])c=[...V[h]];

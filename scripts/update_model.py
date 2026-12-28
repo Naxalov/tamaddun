@@ -38,6 +38,7 @@ FEWEST_POINTS = 100  # a photo with fewer is too uncertain for the dense step
 QUICK_SHARE = 0.1  # up to this share of new photos, keep the earlier photos fixed
 STAY = 0.8  # share of well placed photos that must keep their position; a few were wrong before
 LARGEST_MOVE = 0.05  # allowed movement of known photos, in widths of the building's front
+CACHE = 8  # GB of photos and depths held in memory; COLMAP's own 32 is more than the run may use
 THREADS = max(1, (os.cpu_count() or 2) - 6)  # the PC is shared
 
 
@@ -223,13 +224,12 @@ def fill(raw: Path, out: Path, size: int) -> None:
         undistort_options=pycolmap.UndistortCameraOptions(max_image_size=size),
         num_threads=THREADS,
     )
-    pycolmap.patch_match_stereo(
-        work, options=pycolmap.PatchMatchOptions(max_image_size=size, gpu_index="0")
-    )
+    options = pycolmap.PatchMatchOptions(max_image_size=size, gpu_index="0", cache_size=CACHE)
+    pycolmap.patch_match_stereo(work, options=options)
     fused = out / "fused"
     fused.mkdir(exist_ok=True)
     many = model.num_reg_images() > 300  # more would not fit in memory at once
-    options = pycolmap.StereoFusionOptions(num_threads=THREADS, use_cache=many, cache_size=8)
+    options = pycolmap.StereoFusionOptions(num_threads=THREADS, use_cache=many, cache_size=CACHE)
     cloud = pycolmap.stereo_fusion(fused, work, options=options)
     if not cloud.num_points3D():
         raise ValueError("the dense step gave no points")
